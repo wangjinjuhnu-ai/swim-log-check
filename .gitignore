@@ -1,0 +1,10 @@
+# Keep local training logs and exports out of commits by default.
+*.csv
+!examples/log.csv
+!examples/weekly.csv
+!examples/review.csv
+*.xlsx
+*.xls
+*.tsv
+.DS_Store
+node_modules/

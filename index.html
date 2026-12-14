@@ -1,106 +1,91 @@
 <!doctype html>
 <html lang="zh-CN">
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'">
 <title>泳记 · Swim Log Check</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#f1f6f7;color:#123348;font:15px/1.65 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
-main{max-width:1050px;margin:auto;padding:34px 22px}header,.row{display:flex;gap:14px;align-items:center;justify-content:space-between;flex-wrap:wrap}
-header{padding-bottom:18px;border-bottom:1px solid #cddce2}strong{font-size:18px;letter-spacing:.3px}svg{vertical-align:middle;margin-right:12px}
-small,footer{color:#506b78;font-size:13px}h1{margin:25px 0 4px;letter-spacing:-1px;line-height:1.3;font-size:clamp(25px,4vw,35px)}
-p{margin:6px 0 16px}button,.pick{font:inherit;font-weight:600;border-radius:8px;border:1px solid #b2cad4;background:white;color:#134765;padding:8px 15px;cursor:pointer}
-button:hover,.pick:hover{background:#e0f1f3}button:focus-visible,summary:focus-visible{outline:3px solid #13857e;outline-offset:2px}
-.primary,.primary:hover{background:#006c68;color:white;border-color:#006c68}.primary:hover{background:#005955}.buttons{display:flex;gap:9px;flex-wrap:wrap}
-section,details{background:white;padding:20px 24px;border:1px solid #d6e3e7;border-radius:14px;margin:16px 0}
-summary{cursor:pointer;font-weight:600;color:#28546c}code{overflow-wrap:anywhere;color:#005e60}pre{overflow:auto;background:#f1f6f7;padding:12px}
-h2{margin:0;font-size:19px}#stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;background:#0e364b;color:white;border-radius:12px;padding:22px}
+*{box-sizing:border-box}
+:root{--ink:#102f44;--mid:#476273;--teal:#016d69;--edge:#d7e3e8}
+body{margin:0;background:#f2f6f7;color:var(--ink);font:15px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+main{max-width:1100px;margin:auto;padding:22px 24px 36px}
+header,.row,.actions,.nav{display:flex;align-items:center;flex-wrap:wrap;gap:10px}
+header,.row{justify-content:space-between}
+header{padding-bottom:15px;border-bottom:1px solid var(--edge)}
+strong{font-size:18px;letter-spacing:-.25px}svg{vertical-align:middle;margin-right:10px}
+small,footer,.muted{color:var(--mid);font-size:13px}
+h1{margin:26px 0 5px;font-size:clamp(25px,4vw,34px);line-height:1.3;letter-spacing:-.7px}
+p{margin:6px 0 16px}
+button{font:inherit;font-size:14px;font-weight:600;border-radius:9px;border:1px solid #aec6d1;background:white;color:#134765;padding:9px 14px;cursor:pointer}
+button:hover{background:#e1f1f5}button:focus-visible,summary:focus-visible,[tabindex]:focus-visible{outline:3px solid #13857e;outline-offset:2px}
+.primary{background:var(--teal);color:white;border-color:var(--teal)}.primary:hover{background:#005955}
+#lang,.nav button{padding:5px 11px;font-size:13px}
+#clear{border-color:transparent;background:transparent;text-decoration:underline}
+section,details{background:white;padding:18px 22px;border:1px solid var(--edge);border-radius:13px;margin:15px 0}
+summary{cursor:pointer;font-weight:600;color:#28546c}
+pre{overflow:auto;background:#f1f6f7;padding:12px;line-height:1.7}
+h2{margin:0;font-size:19px}
+#stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;background:#10394d;color:white;border-radius:12px;padding:20px 24px}
 #stats span{color:#c4e3ea;font-size:13px}b{display:block;font-size:26px;font-variant-numeric:tabular-nums}
-.scroll{overflow:auto;max-height:56vh}table{margin-top:16px;width:100%;border-collapse:collapse;white-space:nowrap;font-variant-numeric:tabular-nums}
-th,td{text-align:right;border-bottom:1px solid #e3edef;padding:11px 9px}th{color:#4e6976;font-size:13px;background:#f6f9fa;position:sticky;top:0}
-th:nth-child(-n+2),td:nth-child(-n+2){text-align:left}tr:hover{background:#f1faf9}#status{margin:16px 0 8px;color:#005e60;font-weight:600}
-#status.warn,#issues{color:#8c4007}#issues{max-height:180px;overflow:auto}footer{margin-top:15px}
-@media(max-width:650px){main{padding:16px 13px}section,details{padding:15px}#stats{grid-template-columns:repeat(2,1fr);padding:15px}b{font-size:22px}}
+.scroll{overflow:auto;max-height:54vh}table{margin:13px 0 9px;width:100%;border-collapse:collapse;white-space:nowrap;font-variant-numeric:tabular-nums}
+th,td{text-align:right;border-bottom:1px solid #e3edef;padding:10px 9px}
+th{color:var(--mid);font-size:13px;background:#f5f9fb;position:sticky;top:0}
+td:nth-child(-n+2),th:nth-child(-n+2),#checks td,#checks th{text-align:left}
+tr:hover{background:#f2faf9}
+#status{margin:18px 0 10px;color:var(--teal);font-weight:600}
+#status.warn,.excluded{color:#944000}
+.kept{color:#056752}
+#issues{border-left:4px solid #c87c29}
+.nav{justify-content:flex-end;margin-bottom:6px}footer{margin-top:16px}
+[hidden]{display:none!important}
+@media(max-width:680px){
+ main{padding:15px 13px}section,details{padding:14px}
+ #stats{grid-template-columns:repeat(2,1fr);padding:15px}b{font-size:22px}
+ header small{display:none}.actions{gap:7px}button{padding:9px 10px}
+}
 </style>
 <main>
-<header><strong><svg width="38" height="38" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="11" fill="#006c68"/><path d="M6 15q3-5 7 0t7 0t7 0t7 0M6 23q3-5 7 0t7 0t7 0t7 0" stroke="#fff" stroke-width="2.5" fill="none"/></svg>泳记 · Swim Log Check</strong><small>本地处理　/　无需联网</small></header>
-<h1>游泳训练日志核查</h1>
-<p>检查重复场次和漏填评分，按运动员汇总每周训练量。</p>
-<div class="buttons">
+<header>
+<strong><svg width="35" height="35" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="11" fill="#006c68"/><path d="M6 15q3-5 7 0t7 0t7 0t7 0M6 23q3-5 7 0t7 0t7 0t7 0" stroke="#fff" stroke-width="2.5" fill="none"/></svg>泳记 · Swim Log Check</strong>
+<div class="actions"><small data-en="Offline · No uploads">本地处理 · 无需上传</small><button id="lang" data-en="简体中文">English</button></div>
+</header>
+<h1 data-en="Check your swim log">游泳训练日志核查</h1>
+<p data-en="Find duplicates, review blank pain ratings and total each swimmer’s training by week.">定位重复场次和漏填的疼痛评分，按运动员汇总每周训练量。</p>
+<div class="actions">
 <input id="file" type="file" accept=".csv,text/csv" hidden>
-<button class="primary" id="open">选择 CSV 文件</button>
-<button id="demo">查看虚构示例</button><button id="template">下载示例 CSV</button>
+<button class="primary" id="open" data-en="Open CSV">选择 CSV 文件</button>
+<button id="demo" data-en="Try a sample">查看虚构示例</button>
+<button id="inspect" data-en="Try a log with errors">查看含错示例</button>
+<button id="template" data-en="Download template">下载示例 CSV</button>
+<button id="clear" hidden data-en="Clear">清空本次记录</button>
 </div>
-<details id="format"><summary>文件格式与统计说明</summary>
-<p>使用 UTF-8 编码，每行代表一次训练。请用匿名编号，勿填姓名或联系方式。</p>
+<details id="format">
+<summary data-en="CSV format and counting rules">文件格式与统计说明</summary>
+<p data-en="UTF-8 CSV, up to 2 MiB. Use coded IDs only. Leave out names, email addresses and phone numbers.">使用 UTF-8 编码的 CSV，最大 2 MiB。只用编号，勿填姓名或联系方式。</p>
 <pre id="example"></pre>
-<p>依次为运动员编号、日期、当日场次、距离（米）、时长（分钟）、疼痛自评（0–10 的整数，可留空）。同一天两次训练请用不同场次编号。</p>
-<p>每周从周一开始。先排除格式有误的行，再排除编号、日期和场次相同的全部重复行。漏填评分的训练计入训练量，不计入有效评分次数。评分大于 0 仅表示该场次报告疼痛。</p></details>
-<div id="status" role="status" aria-live="polite">请选择训练日志或查看虚构示例。</div>
-<div id="issues"></div>
-<div id="report" hidden>
-<div id="stats"></div>
-<section><div class="row"><h2>每周训练汇总</h2><button id="save">导出周汇总 CSV</button></div>
-<div class="scroll"><table aria-label="各运动员每周训练记录"><thead><tr>
-<th>周一日期</th><th>运动员</th><th>场次</th><th>距离（米）</th><th>时长（分钟）</th><th>报告疼痛 / 已评</th><th>漏填</th>
+<p data-en="One session per row. Use an ID, date (YYYY-MM-DD), session number for that day (1–999), whole meters, whole minutes (1–1440) and an optional whole pain rating (0–10).">每行一次训练。依次为运动员编号、日期（年-月-日）、当日场次（1–999）、距离（整米）、时长（1–1440 整分钟）、疼痛自评（0–10 的整数，可留空）。</p>
+<p data-en="Weeks start on Monday. After invalid rows are excluded, all repeats of the same swimmer, date and session are excluded. Blank ratings count toward volume but stay out of the rating denominator. Ratings above zero count as reported pain.">周一为每周起点。先排除格式有误的行，再排除编号、日期和场次相同的全部重复行。漏填评分的训练计入训练量，不计入已评次数。评分大于 0 代表该场次报告疼痛。</p>
+</details>
+<div id="status" role="status" aria-live="polite"></div>
+<div id="stats" hidden></div>
+<section id="issues" hidden>
+<div class="row"><h2 data-en="Rows to review">待核对记录</h2><button id="audit" data-en="Export review CSV">导出核查清单 CSV</button></div>
+<div class="scroll" tabindex="0"><table id="checks"><thead><tr>
+<th data-en="CSV line">原行号</th><th data-en="Decision">处理</th><th data-en="Finding">原因</th><th data-en="Fields">字段</th><th data-en="Group starts at">重复组首行</th>
+</tr></thead><tbody id="flags"></tbody></table></div>
+<div class="nav" id="flagsNav"></div>
+<small data-en="Correct the source file, then reopen it. This export omits cell values.">请修正原文件后重新导入。核查清单不含原始单元格的值。</small>
+</section>
+<section id="report" hidden>
+<div class="row"><h2 data-en="Weekly totals">每周训练汇总</h2><button id="save" data-en="Export weekly CSV">导出周汇总 CSV</button></div>
+<div class="scroll" tabindex="0"><table><thead><tr>
+<th data-en="Week of">周一日期</th><th data-en="Swimmer">运动员</th><th data-en="Sessions">场次</th><th data-en="Meters">距离（米）</th><th data-en="Minutes">时长（分钟）</th><th data-en="Pain / rated">报告疼痛 / 已评</th><th data-en="Blank">漏填</th>
 </tr></thead><tbody id="body"></tbody></table></div>
-<small>“—”表示本周该运动员没有有效疼痛评分。导出文件包含全部汇总行。</small></section></div>
-<footer>仅用于记录核查和描述性汇总。疼痛自评无法替代伤病诊断。刷新页面可清空本次结果。</footer>
+<div class="nav" id="bodyNav"></div>
+<small data-en="A dash means no ratings were recorded. The export includes all pages and swimmer IDs.">“—”表示没有有效疼痛评分。导出文件包含全部汇总行和运动员编号。</small>
+</section>
+<footer data-en="Descriptive session counts only. Pain reports cannot establish a diagnosis. Protect your exported files.">仅用于核查和描述性汇总。疼痛自评无法替代伤病诊断。请妥善保管导出文件。</footer>
 </main>
 <script src="swim.js"></script>
-<script>
-'use strict';
-const $=id=>document.getElementById(id);
-let current, version=0;
-function write(parent,tag,value) {
-  const el=document.createElement(tag); el.textContent=value; parent.append(el); return el;
-}
-function reset(){
-  current=null; $('report').hidden=true;
-  for(const id of ['body','issues','stats']) $(id).replaceChildren();
-  $('status').className=''; $('status').textContent='正在读取…';
-  return ++version;
-}
-function warn(msg){$('status').className='warn';$('status').textContent=msg;}
-function show(text,label){
-  let r;
-  try {r=SwimLog.analyze(text);} catch(e){warn(e.message);return;}
-  current=r;
-  const status=label+' · 共 '+r.total+' 行，纳入 '+r.accepted+' 行，排除 '+r.issues.length+' 行';
-  $('status').textContent=status;
-  if(r.issues.length){
-    warn(status+'。请核对原始行号。');
-    for(const i of r.issues.slice(0,100)) write($('issues'),'div','第 '+i.line+' 行　'+i.reason);
-    if(r.issues.length>100) write($('issues'),'div','仅显示前 100 条，请修正后重新导入。');
-  }
-  if(!r.accepted) return;
-  $('report').hidden=false;
-  for (const [name,n] of [['训练场次',r.accepted],['总距离（米）',r.meters],['报告疼痛 / 已评',r.answered?r.positive+' / '+r.answered:'—'],['评分漏填（次）',r.missing]]) {
-    const block=write($('stats'),'div',''); write(block,'span',name);write(block,'b',n.toLocaleString('en-US'));
-  }
-  for (const w of r.weekly){
-    const tr=write($('body'),'tr','');
-    for(const val of [w.week,w.id,w.sessions,w.meters,w.minutes,w.answered?w.positive+' / '+w.answered:'—',w.missing]) write(tr,'td',val);
-  }
-}
-function download(name,content){
-  const a=document.createElement('a');
-  a.download=name; a.href=URL.createObjectURL(new Blob(['\uFEFF',content],{type:'text/csv;charset=utf-8'}));
-  a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);
-}
-$('example').textContent=SwimLog.sample;
-$('open').onclick=()=>$('file').click();
-$('file').onchange=async e=>{
-  const file=e.target.files[0]; if(!file)return;
-  const ticket=reset();e.target.value='';
-  if(file.size>2*1024*1024){warn('请使用 2 MiB 以内的 CSV 文件。');return;}
-  try{
-    const s=await file.text();
-    if(ticket===version)show(s,'本地文件');
-  } catch {if(ticket===version)warn('读取失败，请检查文件编码。');}
-};
-$('demo').onclick=()=>{reset();show(SwimLog.sample,'虚构示例');};
-$('save').onclick=()=>{if(current?.accepted)download('swim-weekly.csv',SwimLog.csv(current));};
-$('template').onclick=()=>download('swim-example.csv',SwimLog.sample);
-</script>
+<script src="app.js"></script>
 </html>

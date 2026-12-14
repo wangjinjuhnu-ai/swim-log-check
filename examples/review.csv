@@ -1,0 +1,5 @@
+line,action,code,fields,group_first_line
+4,kept,missing_rating,pain,
+8,excluded,duplicate,athlete_id|date|session,8
+9,excluded,duplicate,athlete_id|date|session,8
+10,excluded,invalid,date|pain,
