@@ -11,7 +11,7 @@ const labels = {
   invalid:['字段无效','Invalid fields'],kept:['保留','Kept'],excluded:['排除','Excluded']
 };
 let en = !navigator.language.toLowerCase().startsWith('zh');
-let current, findings, version=0, mode='empty', error='';
+let current, findings=[], version=0, mode='empty', error='';
 const pages = {flags:0,body:0};
 const t = (zh,english) => en ? english : zh;
 const label = key => t(...labels[key]);

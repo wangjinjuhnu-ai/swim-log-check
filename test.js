@@ -114,3 +114,22 @@ test('single-file build is deterministic, includes the license and embeds both s
   assert.equal(scripts.length,2);
   for (const script of scripts) new (require('node:vm').Script)(script[1]);
 });
+
+test('offline build opens and can switch language before loading a log',()=>{
+  const elements=new Map();
+  const getElementById=id=>{
+    if(!elements.has(id))elements.set(id,{replaceChildren(){}});
+    return elements.get(id);
+  };
+  const document={getElementById,querySelectorAll:()=>[],documentElement:{}};
+  const vm=require('node:vm');
+  const context=vm.createContext({document,navigator:{language:'zh-CN'}});
+  const scripts=Array.from(build().matchAll(/<script>([\s\S]*?)<\/script>/g));
+  for(const [,script] of scripts)vm.runInContext(script,context);
+  assert.equal(document.documentElement.lang,'zh-CN');
+  assert.equal(getElementById('status').textContent,'请选择训练日志或试用示例。');
+  assert.equal(getElementById('issues').hidden,true);
+  getElementById('lang').onclick();
+  assert.equal(document.documentElement.lang,'en');
+  assert.equal(getElementById('status').textContent,'Open a log or try a sample.');
+});
